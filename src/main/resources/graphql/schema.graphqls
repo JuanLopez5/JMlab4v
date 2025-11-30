@@ -1,0 +1,87 @@
+type Flight {
+    id: ID!
+    flightNumber: String!
+    origin: String!
+    destination: String!
+    seatsAvailable: Int!
+    departureTime: String!
+    arrivalTime: String!
+    reservations: [Reservation!]!
+}
+
+type Reservation {
+    id: ID!
+    passengerName: String!
+    seatNumber: String!
+    reservationCode: String!
+    flight: Flight!
+}
+
+type Query {
+    allFlights: [Flight]
+    flightById(id: ID!): Flight
+}
+
+type Mutation {
+    reserveFlight(flightId: ID!, passengerName: String!, seatNumber: String!): Reservation
+    addFlight(flightNumber: String!, seatsAvailable: Int!,origin: String!, destination: String!,
+        departureTime: String!, arrivalTime: String!): Flight
+}
+enum CreditCategory {
+  PERSONAL
+  MORTGAGE
+  AUTO
+  STUDENT
+  BUSINESS
+}
+
+enum CreditStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  ACTIVE
+  PAID
+  DEFAULTED
+}
+
+type Credit {
+  id: ID!
+  clientName: String!
+  clientIdentifier: String!
+  amount: Float!
+  interestRate: Float!
+  termMonths: Int!
+  category: CreditCategory!
+  status: CreditStatus!
+  requestedAt: String
+  decisionAt: String
+  notes: String
+}
+
+extend type Query {
+  allCredits: [Credit]
+  creditById(id: ID!): Credit
+  creditsByCategory(category: CreditCategory!): [Credit]
+}
+
+extend type Mutation {
+  requestCredit(
+    clientName: String!
+    clientIdentifier: String!
+    amount: Float!
+    interestRate: Float!
+    termMonths: Int!
+    category: CreditCategory!
+    notes: String
+  ): Credit
+
+  updateCreditStatus(
+    id: ID!
+    status: CreditStatus!
+    notes: String
+  ): Credit
+}
+
+extend type Mutation {
+    deleteCredit(id: ID!): Boolean
+}

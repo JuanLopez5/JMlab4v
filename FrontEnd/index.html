@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <title>Créditos - Frontend</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 p-8">
+
+<h1 class="text-3xl font-bold mb-6 text-blue-600">Gestión de Créditos</h1>
+
+<button onclick="loadCredits()" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+    Cargar Créditos
+</button>
+
+<button onclick="createCredit()" class="bg-green-600 text-white px-4 py-2 rounded-lg ml-4 hover:bg-green-700">
+    Crear Crédito
+</button>
+
+<table class="mt-6 w-full bg-white shadow-xl rounded-lg">
+    <thead class="bg-blue-500 text-white">
+    <tr>
+        <th class="px-4 py-2">ID</th>
+        <th class="px-4 py-2">Cliente</th>
+        <th class="px-4 py-2">Monto</th>
+        <th class="px-4 py-2">Categoría</th>
+        <th class="px-4 py-2">Estado</th>
+    </tr>
+    </thead>
+    <tbody id="creditTable">
+    <!-- Aquí se llena dinámicamente -->
+    </tbody>
+</table>
+
+<script>
+    async function loadCredits() {
+        const response = await fetch("http://localhost:8088/graphql", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                query: `
+                query {
+                  allCredits {
+                    id
+                    clientName
+                    amount
+                    category
+                    status
+                  }
+                }
+            `
+            })
+        });
+
+        const result = await response.json();
+        const table = document.getElementById("creditTable");
+
+        table.innerHTML = result.data.allCredits.map(c => `
+        <tr class="border-b">
+            <td class="px-4 py-2">${c.id}</td>
+            <td class="px-4 py-2">${c.clientName}</td>
+            <td class="px-4 py-2">${c.amount}</td>
+            <td class="px-4 py-2">${c.category}</td>
+            <td class="px-4 py-2">${c.status}</td>
+        </tr>
+    `).join("");
+    }
+
+    async function createCredit() {
+        const response = await fetch("http://localhost:8088/graphql", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                query: `
+                mutation {
+                    requestCredit(
+                        clientName: "Pepito Perez",
+                        clientIdentifier: "123456",
+                        amount: 2000000,
+                        interestRate: 1.4,
+                        termMonths: 12,
+                        category: PERSONAL,
+                        notes: "Desde FrontEnd"
+                    ) {
+                        id
+                        clientName
+                        status
+                    }
+                }
+            `
+            })
+        });
+
+        const result = await response.json();
+        alert("Crédito creado con ID: " + result.data.requestCredit.id);
+    }
+</script>
+
+</body>
+</html>
